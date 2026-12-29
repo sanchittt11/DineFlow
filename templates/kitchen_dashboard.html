@@ -1,0 +1,43 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="text-center mb-4">🍳 Kitchen Dashboard</h2>
+
+    <div class="row">
+
+        <!-- New Orders -->
+        <div class="col-md-4 mb-3">
+            <div class="card shadow p-3">
+                <h4 class="text-primary">New Orders</h4>
+                <p>View newly received customer orders.</p>
+                <button class="btn btn-primary">View Orders</button>
+            </div>
+        </div>
+
+        <!-- Preparing Orders -->
+        <div class="col-md-4 mb-3">
+            <div class="card shadow p-3">
+                <h4 class="text-warning">Preparing</h4>
+                <p>Orders currently being prepared.</p>
+                <button class="btn btn-warning">View Preparing</button>
+            </div>
+        </div>
+
+        <!-- Ready Orders -->
+        <div class="col-md-4 mb-3">
+            <div class="card shadow p-3">
+                <h4 class="text-success">Ready Orders</h4>
+                <p>Orders ready to be served.</p>
+                <button class="btn btn-success">View Ready</button>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,170 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .orders-page {
+        padding: 40px 20px;
+        background: #fffaf5;
+        min-height: 80vh;
+    }
+
+    .orders-heading {
+        color: #e76f00;
+        font-weight: bold;
+        font-size: 32px;
+    }
+
+    .orders-subtitle {
+        color: #777;
+        margin-bottom: 30px;
+    }
+
+    .orders-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+
+    .orders-card-header {
+        background: #f47700;
+        color: white;
+        padding: 20px;
+    }
+
+    .orders-card-header h5 {
+        margin: 0;
+        font-weight: bold;
+    }
+
+    .orders-table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+}
+    }
+
+    .orders-table th {
+        background: #fff1e3;
+        color: #333;
+        padding: 16px;
+        text-align: left;
+    }
+
+    .orders-table td {
+        padding: 16px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .orders-table tr:hover {
+        background: #fffaf5;
+    }
+
+    .status-badge {
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .status-preparing {
+        background: #fff0c2;
+        color: #956000;
+    }
+
+    .status-ready {
+        background: #d7f5df;
+        color: #16743b;
+    }
+
+    .status-new {
+        background: #dceaff;
+        color: #2059a5;
+    }
+</style>
+
+<div class="orders-page">
+
+    <div class="container">
+
+        <h2 class="orders-heading text-center">
+            📋 Order Management
+        </h2>
+
+        <p class="orders-subtitle text-center">
+            Track and manage customer orders with DineFlow.
+        </p>
+
+        <div class="orders-card">
+
+            <div class="orders-card-header">
+                <h5>Customer Orders</h5>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="orders-table">
+
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Food Items</th>
+                            <th>Total Price</th>
+                            <th>Order Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>#1001</td>
+                            <td>Rahul</td>
+                            <td>Pizza, Burger</td>
+                            <td>₹350</td>
+                            <td>
+                                <span class="status-badge status-preparing">
+                                    Preparing
+                                </span>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>#1002</td>
+                            <td>Priya</td>
+                            <td>Pasta, Coffee</td>
+                            <td>₹250</td>
+                            <td>
+                                <span class="status-badge status-ready">
+                                    Ready
+                                </span>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>#1003</td>
+                            <td>Amit</td>
+                            <td>Sandwich</td>
+                            <td>₹150</td>
+                            <td>
+                                <span class="status-badge status-new">
+                                    New Order
+                                </span>
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

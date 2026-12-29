@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart | DineFlow</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        header {
+            background: #ff5722;
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 28px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h2 {
+            margin-bottom: 25px;
+            font-size: 30px;
+        }
+
+        .cart-box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .item-info h3 {
+            margin-bottom: 8px;
+        }
+
+        .item-info p {
+            color: #777;
+        }
+
+        .quantity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity button {
+            background: #ff5722;
+            color: white;
+            border: none;
+            padding: 7px 12px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .price {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .total {
+            text-align: right;
+            margin-top: 25px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .checkout-btn {
+            display: block;
+            background: #ff5722;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            margin-top: 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 18px;
+        }
+
+        .checkout-btn:hover {
+            background: #e64a19;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 15px 20px;
+            }
+
+            .cart-item {
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>DineFlow</h1>
+    <a href="/">← Back to Menu</a>
+</header>
+
+<div class="container">
+
+    <h2>🛒 Your Shopping Cart</h2>
+
+    <div class="cart-box">
+<div id="cart-items"></div>
+
+<div class="total" id="cart-total">
+    Total: ₹0
+</div>
+
+<a href="/checkout" class="checkout-btn">
+    Proceed to Checkout
+</a>
+     
+
+
+     
+    </div>
+
+</div>
+<script>
+    
+    function displayCart() {
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+        let cartItems = document.getElementById("cart-items");
+        let total = 0;
+
+        cartItems.innerHTML = "";
+
+        if (cart.length === 0) {
+            cartItems.innerHTML = "<p>Your cart is empty.</p>";
+        }
+
+        cart.forEach((item, index) => {
+            let price = item.price || 0;
+            total += price * item.quantity;
+
+            cartItems.innerHTML += `
+                <div class="cart-item">
+                    <div class="item-info">
+                        <h3>${item.name}</h3>
+                        <p>₹${price} per item</p>
+                    </div>
+
+                    <div class="quantity">
+                        <span>Quantity: ${item.quantity}</span>
+                    </div>
+
+                    <div class="price">
+                        ₹${price * item.quantity}
+                    </div>
+                </div>
+            `;
+        });
+
+        document.getElementById("cart-total").innerText =
+            "Total: ₹" + total;
+    }
+
+    displayCart();
+</script>
+</body>
+</html>
