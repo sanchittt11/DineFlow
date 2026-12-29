@@ -1,9 +1,6 @@
 from flask import Blueprint, request, jsonify
 from flask_login import login_required, current_user
-from models import db, Restaurant
-from models import db, Restaurant, Category
-from models import db, Restaurant, Category, MenuItem
-from models import db, Restaurant, Category, MenuItem, RestaurantTable
+from models import db, Restaurant, Category, MenuItem, RestaurantTable, Order, OrderItem
 import qrcode
 import uuid
 import os
@@ -393,4 +390,79 @@ def generate_qr(table_id):
     return jsonify({
         "message": "QR code generated successfully",
         "qr_code": f"/static/qr_codes/{filename}"
+    }), 200
+@restaurant.route("/kitchen-orders", methods=["GET"])
+@login_required
+def kitchen_orders():
+    if current_user.role != "owner":
+        return jsonify({"message": "Access denied"}), 403
+
+    restaurants = Restaurant.query.filter_by(
+        owner_id=current_user.id
+    ).all()
+
+    restaurant_ids = [r.id for r in restaurants]
+
+    orders = Order.query.filter(
+        Order.restaurant_id.in_(restaurant_ids),
+        Order.status.in_(["Placed", "Preparing", "Ready"])
+    ).order_by(Order.created_at.desc()).all()
+
+    result = []
+
+    for order in orders:
+        items = OrderItem.query.filter_by(
+            order_id=order.id
+        ).all()
+
+        order_items = []
+
+        for item in items:
+            order_items.append({
+                "name": item.item_name_snapshot,
+                "quantity": item.quantity,
+                "price": item.unit_price,
+                "instructions": item.instructions
+            })
+
+        result.append({
+            "order_id": order.id,
+            "status": order.status,
+            "total_amount": order.total_amount,
+            "created_at": str(order.created_at),
+            "items": order_items
+        })
+
+    return jsonify(result), 200
+
+
+@restaurant.route("/update-order-status/<int:order_id>", methods=["PUT"])
+@login_required
+def update_order_status(order_id):
+    if current_user.role != "owner":
+        return jsonify({"message": "Access denied"}), 403
+
+    order = Order.query.join(Restaurant).filter(
+        Order.id == order_id,
+        Restaurant.owner_id == current_user.id
+    ).first()
+
+    if not order:
+        return jsonify({"message": "Order not found"}), 404
+
+    data = request.get_json()
+    new_status = data.get("status")
+
+    allowed_statuses = ["Preparing", "Ready"]
+
+    if new_status not in allowed_statuses:
+        return jsonify({"message": "Invalid order status"}), 400
+
+    order.status = new_status
+    db.session.commit()
+
+    return jsonify({
+        "message": "Order status updated successfully",
+        "order_id": order.id,
+        "status": order.status
     }), 200

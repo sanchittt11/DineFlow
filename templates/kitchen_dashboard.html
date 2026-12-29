@@ -7,37 +7,173 @@
 
     <h2 class="text-center mb-4">🍳 Kitchen Dashboard</h2>
 
-    <div class="row">
+    <div class="row text-center mb-4">
 
-        <!-- New Orders -->
         <div class="col-md-4 mb-3">
             <div class="card shadow p-3">
                 <h4 class="text-primary">New Orders</h4>
-                <p>View newly received customer orders.</p>
-                <button class="btn btn-primary">View Orders</button>
+                <h2 id="new-count">0</h2>
+                <button class="btn btn-primary" onclick="showOrders('Placed')">
+                    View Orders
+                </button>
             </div>
         </div>
 
-        <!-- Preparing Orders -->
         <div class="col-md-4 mb-3">
             <div class="card shadow p-3">
                 <h4 class="text-warning">Preparing</h4>
-                <p>Orders currently being prepared.</p>
-                <button class="btn btn-warning">View Preparing</button>
+                <h2 id="preparing-count">0</h2>
+                <button class="btn btn-warning" onclick="showOrders('Preparing')">
+                    View Preparing
+                </button>
             </div>
         </div>
 
-        <!-- Ready Orders -->
         <div class="col-md-4 mb-3">
             <div class="card shadow p-3">
                 <h4 class="text-success">Ready Orders</h4>
-                <p>Orders ready to be served.</p>
-                <button class="btn btn-success">View Ready</button>
+                <h2 id="ready-count">0</h2>
+                <button class="btn btn-success" onclick="showOrders('Ready')">
+                    View Ready
+                </button>
             </div>
         </div>
 
     </div>
 
+    <h3 id="section-title">All Kitchen Orders</h3>
+
+    <div id="orders-container">
+        <p>Loading orders...</p>
+    </div>
+
 </div>
+
+<script>
+
+let allOrders = [];
+
+async function loadOrders() {
+    try {
+        const response = await fetch("/api/restaurant/kitchen-orders");
+
+        if (!response.ok) {
+            document.getElementById("orders-container").innerHTML =
+                "<p>Please log in as a restaurant owner to view orders.</p>";
+            return;
+        }
+
+        allOrders = await response.json();
+
+        document.getElementById("new-count").textContent =
+            allOrders.filter(order => order.status === "Placed").length;
+
+        document.getElementById("preparing-count").textContent =
+            allOrders.filter(order => order.status === "Preparing").length;
+
+        document.getElementById("ready-count").textContent =
+            allOrders.filter(order => order.status === "Ready").length;
+
+        showOrders("All");
+
+    } catch (error) {
+        document.getElementById("orders-container").innerHTML =
+            "<p>Could not load orders. Please try again.</p>";
+    }
+}
+
+function showOrders(status) {
+    const container = document.getElementById("orders-container");
+
+    document.getElementById("section-title").textContent =
+        status === "All" ? "All Kitchen Orders" : status + " Orders";
+
+    const orders = status === "All"
+        ? allOrders
+        : allOrders.filter(order => order.status === status);
+
+    if (orders.length === 0) {
+        container.innerHTML = "<p>No orders found.</p>";
+        return;
+    }
+
+    container.innerHTML = "";
+
+    orders.forEach(order => {
+        let itemsHTML = "";
+
+        order.items.forEach(item => {
+            itemsHTML += `
+                <li>
+                    ${item.name} × ${item.quantity}
+                    ${item.instructions ? "- " + item.instructions : ""}
+                </li>
+            `;
+        });
+
+        let buttonHTML = "";
+
+        if (order.status === "Placed") {
+            buttonHTML = `
+                <button class="btn btn-warning"
+                    onclick="updateStatus(${order.order_id}, 'Preparing')">
+                    Start Preparing
+                </button>
+            `;
+        } else if (order.status === "Preparing") {
+            buttonHTML = `
+                <button class="btn btn-success"
+                    onclick="updateStatus(${order.order_id}, 'Ready')">
+                    Mark Ready
+                </button>
+            `;
+        }
+
+        container.innerHTML += `
+            <div class="card shadow p-3 mb-3">
+                <h4>Order #${order.order_id}</h4>
+                <p><strong>Status:</strong> ${order.status}</p>
+                <p><strong>Items:</strong></p>
+                <ul>${itemsHTML}</ul>
+                <p><strong>Total:</strong> ₹${order.total_amount}</p>
+                ${buttonHTML}
+            </div>
+        `;
+    });
+}
+
+async function updateStatus(orderId, newStatus) {
+    try {
+        const response = await fetch(
+            `/api/restaurant/update-order-status/${orderId}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    status: newStatus
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message || "Could not update order.");
+            return;
+        }
+
+        alert("Order status updated!");
+        loadOrders();
+
+    } catch (error) {
+        alert("Something went wrong while updating the order.");
+    }
+}
+
+loadOrders();
+
+</script>
 
 {% endblock %}
